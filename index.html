@@ -2,21 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>crokro - Profile</title>
+  <title>crokro - Profile & Blog</title>
   <style>
     body {
-      background-color: gray;
+      background-color: #6e6e6e;
       color: white;
       text-align: center;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
-      height: 100vh;
+      min-height: 100vh;
       margin: 0;
       font-family: sans-serif;
       line-height: 1.6;
-      padding: 0 20px;
+      padding: 40px 20px;
+      box-sizing: border-box;
     }
     a {
       color: #87cefa;
@@ -28,10 +28,101 @@
     p {
       max-width: 600px;
     }
+    .section {
+      margin-top: 40px;
+      width: 100%;
+      max-width: 650px;
+    }
+    .video-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      margin-top: 10px;
+    }
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      border: none;
+    }
+    /* ブログ記事のカードデザイン */
+    .blog-post {
+      background-color: rgba(0, 0, 0, 0.25);
+      padding: 25px;
+      border-radius: 10px;
+      margin-top: 15px;
+      text-align: left;
+    }
+    .blog-date {
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #ffd700;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 5px;
+    }
+    .blog-images {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .blog-images img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    /* コメント欄のデザイン */
+    .comment-box {
+      background-color: rgba(0, 0, 0, 0.25);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      text-align: left;
+    }
+    .comment-box input,
+    .comment-box textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      border: none;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-family: sans-serif;
+    }
+    .comment-box button {
+      background-color: #87cefa;
+      color: #222;
+      font-weight: bold;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .comment-box button:hover {
+      background-color: #6bb9f0;
+    }
+    .comment-item {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    .comment-author {
+      font-weight: bold;
+      color: #87cefa;
+      font-size: 0.95em;
+    }
     .note {
       font-size: 0.9em;
       color: #e0e0e0;
-      margin-top: 20px;
+      margin-top: 50px;
     }
   </style>
 </head>
@@ -43,8 +134,91 @@
     Since this is my first time running a blog, I'm not really sure what to write :P<br>
     What should I do... Well, whatever! I'll be posting lots of updates here, so stay tuned!
   </p>
+
+  <!-- 最新動画セクション -->
+  <div class="section">
+    <h2>Latest Video</h2>
+    <p>Check out my latest video here!</p>
+    <div class="video-container">
+      <iframe src="https://youtube.com" title="YouTube video player" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- ブログセクション -->
+  <div class="section">
+    <h2>Blog</h2>
+    <div class="blog-post">
+      <div class="blog-date">12/12 1:38</div>
+      <p>
+        I'm currently fixing/modifying an Il-62 in FlightGear. I probably won't release it publicly, though.<br>
+        Original mod: <a href="https://sourceforge.net/projects/il-62/" target="_blank">https://sourceforge.net/projects/il-62/</a>
+      </p>
+      <div class="blog-images">
+        <!-- GitHubにアップロードした2枚の画像ファイル名に合わせて書き換えてね -->
+        <img src="cockpit.png" alt="Il-62 Cockpit in FlightGear">
+        <img src="exterior.png" alt="Il-62 Exterior in FlightGear">
+      </div>
+    </div>
+  </div>
+
+  <!-- コメントセクション -->
+  <div class="section">
+    <h2>Comments</h2>
+    <div class="comment-box">
+      <label for="comment-name">Name</label>
+      <input type="text" id="comment-name" placeholder="Enter your name">
+      
+      <label for="comment-text">Comment</label>
+      <textarea id="comment-text" rows="3" placeholder="Write a comment..."></textarea>
+      
+      <button onclick="addComment()">Post Comment</button>
+      
+      <div id="comment-list"></div>
+    </div>
+  </div>
+
   <p class="note">
     I wasn't sure how to build a website, so I used AI to help me make this. It's my first time, so please don't hold it against me :(
   </p>
+
+  <script>
+    function loadComments() {
+      const saved = JSON.parse(localStorage.getItem('crokro_comments') || '[]');
+      const list = document.getElementById('comment-list');
+      list.innerHTML = '';
+      saved.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'comment-item';
+        div.innerHTML = `<div class="comment-author">${escapeHTML(c.name)} <span style="font-size:0.8em; color:#ccc;">(${c.date})</span></div><div>${escapeHTML(c.text)}</div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function addComment() {
+      const nameInput = document.getElementById('comment-name');
+      const textInput = document.getElementById('comment-text');
+      const name = nameInput.value.trim() || 'Anonymous';
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const saved = JSON.parse(localStorage.getItem('crokro_comments') || '[]');
+      saved.unshift({ name, text, date: dateStr });
+      localStorage.setItem('crokro_comments', JSON.stringify(saved));
+
+      textInput.value = '';
+      loadComments();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, match => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[match]));
+    }
+
+    loadComments();
+  </script>
 </body>
 </html>
