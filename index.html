@@ -76,46 +76,31 @@
       border-radius: 8px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     }
-    .comment-box {
+    .chat-box {
       background-color: rgba(0, 0, 0, 0.25);
       padding: 20px;
       border-radius: 10px;
       margin-top: 15px;
-      text-align: left;
     }
-    .comment-box input,
-    .comment-box textarea {
-      width: 100%;
-      padding: 10px;
-      margin-top: 8px;
-      margin-bottom: 12px;
-      border: none;
-      border-radius: 5px;
-      box-sizing: border-box;
-      font-family: sans-serif;
-    }
-    .comment-box button {
+    .chat-btn {
+      display: inline-block;
       background-color: #87cefa;
       color: #222;
       font-weight: bold;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .comment-box button:hover {
-      background-color: #6bb9f0;
-    }
-    .comment-item {
-      background-color: rgba(255, 255, 255, 0.1);
-      padding: 12px;
+      padding: 12px 24px;
       border-radius: 6px;
       margin-top: 10px;
+      text-decoration: none;
     }
-    .comment-author {
-      font-weight: bold;
-      color: #87cefa;
-      font-size: 0.95em;
+    .chat-btn:hover {
+      background-color: #6bb9f0;
+      text-decoration: none;
+    }
+    .giscus-wrapper {
+      background-color: rgba(0, 0, 0, 0.25);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
     }
     .note {
       font-size: 0.9em;
@@ -138,11 +123,11 @@
     <h2>Latest Video</h2>
     <p>Check out my latest video here!</p>
     <div class="video-container">
-      <iframe src="https://www.youtube.com/@crokro-404" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe src="www.youtube.com/watch?v=fTxQxj6-bOE" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
   </div>
 
-  <!-- ブログセクション（新しい投稿が上に並ぶ） -->
+  <!-- ブログセクション -->
   <div class="section">
     <h2>Blog</h2>
 
@@ -165,7 +150,7 @@
       <div class="blog-date">12/12 1:38</div>
       <p>
         I'm currently fixing/modifying an Il-62 in FlightGear. I probably won't release it publicly, though.<br>
-        Original mod: <a href="https://sourceforge.net/projects/il-62/" target="_blank">https://sourceforge.net</a>
+        Original mod: <a href="https://sourceforge.net/projects/il-62/" target="_blank">https://sourceforge.net/projects/il-62/</a>
       </p>
       <div class="blog-images">
         <img src="cockpit.png" alt="Il-62 Cockpit in FlightGear">
@@ -175,64 +160,39 @@
     </div>
   </div>
 
-  <!-- コメントセクション -->
+  <!-- 個人チャット（ダイレクトメッセージ案内） -->
+  <div class="section">
+    <h2>Direct Chat / Contact</h2>
+    <div class="chat-box">
+      <p style="margin-top: 0;">Want to chat 1-on-1 or help with the Jbeam? Send me a private message on the BeamNG forums!</p>
+      <a class="chat-btn" href="https://beamng.com" target="_blank">Send Private Message on BeamNG</a>
+    </div>
+  </div>
+
+  <!-- 共有コメントセクション（Giscus：返信機能つき） -->
   <div class="section">
     <h2>Comments</h2>
-    <div class="comment-box">
-      <label for="comment-name">Name</label>
-      <input type="text" id="comment-name" placeholder="Enter your name">
-      
-      <label for="comment-text">Comment</label>
-      <textarea id="comment-text" rows="3" placeholder="Write a comment..."></textarea>
-      
-      <button onclick="addComment()">Post Comment</button>
-      
-      <div id="comment-list"></div>
+    <div class="giscus-wrapper">
+      <script src="https://giscus.app"
+              data-repo="crokro-404/crokro-404.github.io"
+              data-repo-id="R_kgDOWPusWw"
+              data-category="Announcements"
+              data-category-id="DIC_kwDOWPusW84DNSwy"
+              data-mapping="pathname"
+              data-strict="0"
+              data-reactions-enabled="1"
+              data-emit-metadata="0"
+              data-input-position="bottom"
+              data-theme="dark"
+              data-lang="en"
+              crossorigin="anonymous"
+              async>
+      </script>
     </div>
   </div>
 
   <p class="note">
     I wasn't sure how to build a website, so I used AI to help me make this. It's my first time, so please don't hold it against me :(
   </p>
-
-  <script>
-    function loadComments() {
-      const saved = JSON.parse(localStorage.getItem('crokro_comments') || '[]');
-      const list = document.getElementById('comment-list');
-      list.innerHTML = '';
-      saved.forEach(c => {
-        const div = document.createElement('div');
-        div.className = 'comment-item';
-        div.innerHTML = `<div class="comment-author">${escapeHTML(c.name)} <span style="font-size:0.8em; color:#ccc;">(${c.date})</span></div><div>${escapeHTML(c.text)}</div>`;
-        list.appendChild(div);
-      });
-    }
-
-    function addComment() {
-      const nameInput = document.getElementById('comment-name');
-      const textInput = document.getElementById('comment-text');
-      const name = nameInput.value.trim() || 'Anonymous';
-      const text = textInput.value.trim();
-      if (!text) return;
-
-      const now = new Date();
-      const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      const saved = JSON.parse(localStorage.getItem('crokro_comments') || '[]');
-      saved.unshift({ name, text, date: dateStr });
-      localStorage.setItem('crokro_comments', JSON.stringify(saved));
-
-      textInput.value = '';
-      loadComments();
-    }
-
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, match => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[match]));
-    }
-
-    loadComments();
-  </script>
 </body>
 </html>
