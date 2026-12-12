@@ -249,22 +249,25 @@
  <h3>More About crokro</h3>
  <p>
  You found the easter egg! Here is some extra info about me:<br>
- - Hello! You really managed to find this, didn't you? (lol)<br>
- - I created the icon for the BeamNG forums, and I’m quite fond of it! 
- - I love Russia; I’m not even sure myself why I came to love it.
- - This is just a side note, but I really dislike those "Jupiter" or "key" memes
+- Hello! You really managed to find this, didn't you? (lol)<br>
+- I created the icon for the BeamNG forums, and I’m quite fond of it! 
+- I love Russia; I’m not even sure myself why I came to love it.
+- This is just a side note, but I really dislike those "Jupiter" or "key" memes
   that have been trending lately. I honestly don't see what’s funny about them; it’s a shame how much YouTube content
   and memes have regressed recently—just my personal opinion, of course.
- - As for my gender, I’m male—many of you might already know this, but I’m mentioning it just in case.
- - Someone once asked me about this, but I’m probably not a "furry." For what it’s worth, though, I honestly don’t really care either way.
- - I’m thinking of doing some editing in AE; I’ve just finished a clip in Blender, and this is something I’ve wanted to try for a long time! (lol) 
+- As for my gender, I’m male—many of you might already know this, but I’m mentioning it just in case.
+- Someone once asked me about this, but I’m probably not a "furry." For what it’s worth, though, I honestly don’t really care either way.
+- I’m thinking of doing some editing in AE; I’ve just finished a clip in Blender, and this is something I’ve wanted to try for a long time! (lol) 
  </p>
  </div>
  </div>
 
  <script>
  (function () {
- const expectedCodes = [106, 117, 108, 121, 49, 52, 50, 48, 50, 53];
+ const allowedCodes = [
+ [106, 117, 108, 121, 49, 52, 50, 48, 50, 53],
+ [106, 117, 108, 49, 52, 50, 48, 50, 53]
+ ];
 
  const openLink = document.getElementById("openSecretLink");
  const secretBox = document.getElementById("secretBox");
@@ -277,18 +280,29 @@
  return str.toLowerCase().replace(/[^a-z0-9]/g, "");
  }
 
+ function matchesExpected(normalized, expected) {
+ if (normalized.length !== expected.length) {
+ return false;
+ }
+ for (let i = 0; i < expected.length; i++) {
+ if (normalized.charCodeAt(i) !== expected[i]) {
+ return false;
+ }
+ }
+ return true;
+ }
+
  function checkPassword() {
  const normalized = normalizeInput(secretInput.value);
- if (normalized.length !== expectedCodes.length) {
+ const isValid = allowedCodes.some(function (expected) {
+ return matchesExpected(normalized, expected);
+ });
+
+ if (!isValid) {
  secretError.textContent = "Incorrect password.";
  return;
  }
- for (let i = 0; i < expectedCodes.length; i++) {
- if (normalized.charCodeAt(i) !== expectedCodes[i]) {
- secretError.textContent = "Incorrect password.";
- return;
- }
- }
+
  secretError.textContent = "";
  secretContent.style.display = "block";
  secretContent.scrollIntoView({ behavior: "smooth", block: "nearest" });
